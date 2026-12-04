@@ -1,0 +1,55 @@
+import json
+
+from blockchain import Blockchain
+from transaction import Transaction
+from wallet import NOVAWallet
+from transaction_verification import verify_transaction
+
+
+def run_nova():
+
+    print("Welcome to NOVA Blockchain!")
+
+    # Create blockchain
+    nova = Blockchain()
+
+    # Create wallets
+    sender = NOVAWallet()
+    receiver = NOVAWallet()
+
+    # Create transaction
+    tx = Transaction(
+        sender.address,
+        receiver.address,
+        100
+    )
+
+    # Prepare transaction data
+    tx_data = json.dumps(
+        tx.to_dict(),
+        sort_keys=True
+    )
+
+    # Sign transaction
+    signature = sender.sign_transaction(tx_data)
+
+    # Verify transaction
+    verified = verify_transaction(
+        tx_data,
+        signature,
+        sender.get_public_key()
+    )
+
+    if verified:
+        nova.add_block([tx.to_dict()])
+        print("Transaction verified!")
+        print("Block successfully added!")
+    else:
+        print("Transaction rejected!")
+
+    print("Blockchain valid:", nova.is_chain_valid())
+    print("Total blocks:", len(nova.chain))
+
+
+if __name__ == "__main__":
+    run_nova()
