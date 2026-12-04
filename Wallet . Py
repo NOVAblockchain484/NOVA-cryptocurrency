@@ -1,0 +1,40 @@
+import hashlib
+import base64
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import (
+    Encoding,
+    PublicFormat,
+    PrivateFormat,
+    NoEncryption
+)
+
+
+class NOVAWallet:
+
+    def __init__(self):
+        self.private_key = Ed25519PrivateKey.generate()
+        self.public_key = self.private_key.public_key()
+
+        public_bytes = self.public_key.public_bytes(
+            Encoding.Raw,
+            PublicFormat.Raw
+        )
+
+        self.address = hashlib.sha256(
+            public_bytes
+        ).hexdigest()
+
+    def sign_transaction(self, transaction):
+        signature = self.private_key.sign(
+            transaction.encode()
+        )
+        return base64.b64encode(signature).decode()
+
+    def get_public_key(self):
+        return base64.b64encode(
+            self.public_key.public_bytes(
+                Encoding.Raw,
+                PublicFormat.Raw
+            )
+        ).decode()
